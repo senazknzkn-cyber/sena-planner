@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sena · 2027 Yaşam Planner'ı</title>
+  <!-- Zarif serif ve okunaklı sans-serif yazı tipleri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       TASARIM DEĞİŞKENLERİ (Koyu Bordo/Gece Moru & Açık Krem/Adaçayı Tema)
+       ===================================================================== */
+    :root {
+      --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      --nav-height: 70px;
+    }
+
+    /* Koyu & Şık Tema (Varsayılan) */
+    [data-theme="dark"] {
+      --bg-base: #170a14;
+      --bg-grad-1: rgba(122, 29, 64, 0.42);
+      --bg-grad-2: rgba(76, 38, 114, 0.35);
+      --bg-grad-3: rgba(43, 15, 28, 0.7);
+      --surface: rgba(43, 18, 34, 0.58);
+      --surface-solid: #26101e;
+      --surface-hover: rgba(70, 30, 54, 0.68);
+      --border: rgba(230, 184, 196, 0.16);
+      --border-strong: rgba(230, 184, 196, 0.32);
+      --text: #f7eef1;
+      --text-muted: #c9b0b8;
+      --text-soft: #9e818c;
+      --accent: #e6b8c4;
+      --accent-strong: #d48ba0;
+      --accent-gold: #c997a6;
+      --accent-contrast: #1b0a14;
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
+      --glass-blur: blur(16px);
+      --water-1: #93c5fd;
+      --water-2: #60a5fa;
+      --success: #86efac;
+      --warning: #fcd34d;
+      --danger: #fca5a5;
+      --nav-bg: rgba(23, 10, 20, 0.82);
+      --input-bg: rgba(18, 7, 15, 0.62);
+    }
+
+    /* Açık & Sade Tema */
+    [data-theme="light"] {
+      --bg-base: #faf6f1;
+      --bg-grad-1: rgba(242, 220, 224, 0.75);
+      --bg-grad-2: rgba(220, 229, 220, 0.68);
+      --bg-grad-3: rgba(250, 246, 241, 0.9);
+      --surface: rgba(255, 255, 255, 0.74);
+      --surface-solid: #ffffff;
+      --surface-hover: rgba(242, 220, 224, 0.45);
+      --border: rgba(68, 48, 52, 0.10);
+      --border-strong: rgba(68, 48, 52, 0.22);
+      --text: #2e2426;
+      --text-muted: #6c5b5e;
+      --text-soft: #917e82;
+      --accent: #9c5b6e;
+      --accent-strong: #7d3e52;
+      --accent-gold: #8ba089;
+      --accent-contrast: #fffaf7;
+      --shadow: 0 10px 30px rgba(80, 50, 55, 0.08);
+      --glass-blur: blur(14px);
+      --water-1: #60a5fa;
+      --water-2: #3b82f6;
+      --success: #4f8a5b;
+      --warning: #c28a2c;
+      --danger: #b84a55;
+      --nav-bg: rgba(250, 246, 241, 0.88);
+      --input-bg: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Hareketi Azalt Tercihi */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-grad-1), transparent 46%),
+        radial-gradient(circle at 88% 18%, var(--bg-grad-2), transparent 44%),
+        radial-gradient(circle at 50% 90%, var(--bg-grad-3), transparent 55%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Uygulama Kabuğu */
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 14px calc(var(--nav-height) + 34px);
+      position: relative;
+    }
+
+    /* Üst Başlık */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+    }
+    .brand span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Kartlar ve Butonlar */
+    .card {
+      background: var(--surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      transition: transform var(--transition), background var(--transition), border-color var(--transition);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .card-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: transform 0.16s ease, background 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: transparent;
+    }
+    .btn-primary:hover {
+      background: var(--accent-strong);
+    }
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 0.76rem;
+    }
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+    }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    /* Form Elemanları */
+    input, textarea, select {
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(230, 184, 196, 0.14);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    /* Sekme Görünümü */
+    .tab-pane {
+      display: none;
+      animation: paneIn 0.26s ease;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+    @keyframes paneIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Alt Navigasyon (Telefon Öncelikli) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+    }
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px;
+    }
+    .bottom-nav-inner::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      flex: 0 0 auto;
+      min-width: 58px;
+      min-height: 48px;
+      padding: 4px 10px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+    .nav-btn .ico { font-size: 1.12rem; line-height: 1; }
+    .nav-btn.active {
+      color: var(--accent-contrast);
+      background: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Haplar / Filtreler */
+    .pill-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .day-pill {
+      flex: 1 0 56px;
+      flex-direction: column;
+      padding: 8px 6px;
+      gap: 2px;
+      border-radius: 18px;
+      min-height: 54px;
+    }
+    .day-pill .d-name { font-size: 0.68rem; opacity: 0.85; }
+    .day-pill .d-num { font-size: 0.96rem; font-weight: 700; }
+
+    /* Alan Noktaları */
+    .area-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    /* Görev Listesi */
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin: 14px 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      margin-bottom: 8px;
+      transition: all var(--transition);
+    }
+    [data-theme="light"] .task-item {
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .task-item.done {
+      opacity: 0.56;
+    }
+    .task-item.done .task-title {
+      text-decoration: line-through;
+    }
+    .task-check {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 50%;
+      border: 1.8px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      font-size: 0.82rem;
+      color: transparent;
+      transition: all 0.2s ease;
+    }
+    .task-item.done .task-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+    .task-body { flex: 1; min-width: 0; }
+    .task-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .task-time {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .task-title {
+      font-size: 0.9rem;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+    .mini-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(252, 211, 77, 0.18);
+      color: var(--warning);
+      border: 1px solid rgba(252, 211, 77, 0.35);
+    }
+    .link-badge {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+    }
+
+    /* Sıradaki Kartı */
+    .next-card {
+      background: linear-gradient(135deg, rgba(230, 184, 196, 0.18), rgba(122, 29, 64, 0.25));
+      border-color: var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    [data-theme="light"] .next-card {
+      background: linear-gradient(135deg, rgba(242, 220, 224, 0.8), rgba(220, 229, 220, 0.65));
+    }
+
+    /* Günün Halkaları */
+    .rings-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .rings-legend {
+      flex: 1;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ring-leg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+    .ring-leg-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Su Bardağı */
+    .water-grid {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .water-glass-btn {
+      width: 96px;
+      height: 126px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .water-stats { flex: 1; }
+    .water-big {
+      font-family: var(--font-serif);
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .water-bar {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      margin: 10px 0 12px;
+    }
+    .water-seg {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background 0.25s ease;
+    }
+    [data-theme="light"] .water-seg { background: rgba(0, 0, 0, 0.08); }
+    .water-seg.filled { background: var(--water-1); }
+
+    /* Hareket Basılı Tutma Butonu */
+    .hold-btn-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hold-btn {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-strong);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .hold-btn svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    /* Açılış Ekranı (Splash) */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(122, 29, 64, 0.72), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(76, 38, 114, 0.65), transparent 55%),
+        var(--bg-base);
+      backdrop-filter: blur(22px);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .splash-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-word {
+      font-family: var(--font-serif);
+      font-size: 3rem;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--accent);
+      margin: 6px 0 8px;
+      letter-spacing: 0.02em;
+    }
+    .battery-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 18px 0 22px;
+      flex-wrap: wrap;
+    }
+    .battery-btn {
+      width: 58px;
+      height: 68px;
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .battery-btn:hover, .battery-btn.selected {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      transform: translateY(-2px);
+    }
+
+    /* Toast / Geri Al Bildirimi */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: calc(100% - 28px);
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 15px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      animation: toastIn 0.25s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Konfeti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 115;
+    }
+
+    /* Modal & Story (Life Wrapped) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(10, 4, 8, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Life Wrapped Hikaye */
+    .story-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: linear-gradient(160deg, #2b0f1c, #1c0c2e, #120610);
+      color: #f9eff2;
+      display: none;
+      flex-direction: column;
+      padding: 18px 18px 28px;
+    }
+    .story-modal.open { display: flex; }
+    .story-bars {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 18px;
+    }
+    .story-bar {
+      flex: 1;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+    .story-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #e6b8c4;
+      transition: width 0.1s linear;
+    }
+    .story-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+    }
+
+    /* Haftalık Takvim */
+    .week-grid-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scroll-snap-type: x mandatory;
+    }
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(112px, 1fr));
+      gap: 8px;
+    }
+    .week-col {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      scroll-snap-align: center;
+    }
+    .week-col.today {
+      border-color: var(--accent);
+      background: rgba(230, 184, 196, 0.09);
+    }
+    .week-block {
+      padding: 7px 8px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      border-left: 3px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+    }
+    .week-block.done { opacity: 0.5; text-decoration: line-through; }
+
+    /* 52 Hafta Isı Haritası */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 5px;
+    }
+    .heat-cell {
+      aspect-ratio: 1;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease;
+    }
+    .heat-cell:hover { transform: scale(1.15); }
+
+    /* Vizyon Panosu */
+    .vision-board {
+      position: relative;
+      height: 300px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+    }
+    .vision-item {
+      position: absolute;
+      width: 118px;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: box-shadow 0.2s ease;
+    }
+    .vision-item:active { cursor: grabbing; z-index: 10; }
+    .vision-item.frame-polaroid {
+      background: #fffdf9;
+      padding: 6px 6px 20px;
+      border-radius: 4px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+      color: #2e2426;
+    }
+    .vision-item.frame-tape {
+      background: #fffdf9;
+      padding: 5px;
+      border-radius: 4px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+    }
+    .vision-item.frame-tape::before {
+      content: '';
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 44px;
+      height: 16px;
+      background: rgba(230, 184, 196, 0.72);
+      border-radius: 2px;
+    }
+    .vision-item.frame-plain img {
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+    }
+    .vision-item img {
+      width: 100%;
+      height: 92px;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Asistan Sohbet */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 4px 2px 10px;
+    }
+    .chat-msg {
+      padding: 11px 14px;
+      border-radius: 18px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      max-width: 90%;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg.ai {
+      align-self: flex-start;
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    /* Yardımcı Sınıflar */
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .muted { color: var(--text-muted); font-size: 0.8rem; }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    [data-theme="light"] .progress-track { background: rgba(0, 0, 0, 0.08); }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .range-slider {
+      padding: 0;
+      border: none;
+      background: transparent;
+      accent-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <!-- Konfeti Efekti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast / Geri Al Bildirim Alanı -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- =====================================================================
+       AÇILIŞ EKRANI (Günde bir kez açılır)
+       ===================================================================== -->
+  <div class="splash-overlay hidden" id="splash-screen">
+    <div style="font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted);" id="splash-date"></div>
+    <h2 style="font-family: var(--font-serif); font-size: 2rem; margin: 10px 0 4px;" id="splash-greeting">Günaydın Sena</h2>
+    <p style="font-size: 0.88rem; color: var(--text-muted); max-width: 340px; margin: 0 auto 14px;" id="splash-quote"></p>
+    <div style="font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-soft);">Yılın Kelimesi</div>
+    <div class="splash-word" id="splash-word">Çaba</div>
+    <p style="font-size: 0.94rem; font-weight: 600; margin: 14px 0 2px;">Bugün enerjin nasıl?</p>
+    <p style="font-size: 0.76rem; color: var(--text-soft); margin: 0;">1 veya 2 seçersen günün maddeleri yumuşak mini hallerine geçer.</p>
+    <div class="battery-row">
+      <button class="battery-btn" data-energy="1"><span>🪫</span><span>1</span></button>
+      <button class="battery-btn" data-energy="2"><span>🔋</span><span>2</span></button>
+      <button class="battery-btn" data-energy="3"><span>🔋</span><span>3</span></button>
+      <button class="battery-btn" data-energy="4"><span>⚡</span><span>4</span></button>
+      <button class="battery-btn" data-energy="5"><span>✨</span><span>5</span></button>
+    </div>
+    <button class="btn btn-ghost btn-sm" id="splash-skip">Geç</button>
+  </div>
+
+  <!-- =====================================================================
+       LIFE WRAPPED (Instagram Hikayesi Tarzı Aylık Özet)
+       ===================================================================== -->
+  <div class="story-modal" id="story-modal">
+    <div class="story-bars" id="story-bars"></div>
+    <div class="row-between" style="margin-bottom: 8px;">
+      <span style="font-family: var(--font-serif); font-size: 1.2rem;">Sena · Life Wrapped</span>
+      <button class="btn btn-sm" id="story-close" style="color: #fff; border-color: rgba(255,255,255,0.25);">Kapat</button>
+    </div>
+    <div class="story-content" id="story-content"></div>
+    <div class="row-between" style="margin-top: 12px;">
+      <button class="btn btn-sm" id="story-prev" style="color: #fff; border-color: rgba(255,255,255,0.25);">← Önceki</button>
+      <span class="muted" id="story-counter" style="color: rgba(255,255,255,0.7);">1 / 6</span>
+      <button class="btn btn-sm" id="story-next" style="color: #fff; border-color: rgba(255,255,255,0.25);">Sonraki →</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       GENEL MODAL (Görev Ekleme / Düzenleme / Öneri Onayı)
+       ===================================================================== -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-sheet" id="modal-sheet"></div>
+  </div>
+
+  <!-- =====================================================================
+       ANA UYGULAMA
+       ===================================================================== -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <h1 id="header-greeting">Merhaba Sena</h1>
+        <span id="header-subtitle">2027 · Çaba yılı</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-sm" id="energy-pill-btn" title="Enerji Seviyesi">⚡ 3/5</button>
+        <button class="btn btn-sm" id="theme-toggle">Tema</button>
+      </div>
+    </header>
+
+    <!-- 1. GÜNÜM -->
+    <section class="tab-pane active" id="tab-today">
+      <div class="pill-row" id="day-pills"></div>
+
+      <!-- Sıradaki İş Kartı -->
+      <div class="card next-card" id="next-task-card"></div>
+
+      <!-- Günün Halkaları -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Günün Halkaları</h2>
+            <p class="card-subtitle">Plan, su ve alışkanlıkların nokta nokta doluyor.</p>
+          </div>
+          <span class="link-badge" id="today-energy-label">Normal mod</span>
+        </div>
+        <div class="rings-wrap">
+          <svg id="rings-svg" width="136" height="136" viewBox="0 0 136 136"></svg>
+          <div class="rings-legend" id="rings-legend"></div>
+        </div>
+      </div>
+
+      <!-- Günlük Plan -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="today-plan-title">Günlük Plan</h2>
+            <p class="card-subtitle">Sabah, öğleden sonra ve akşam akışın.</p>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm btn-primary" id="btn-add-task">+</button>
+            <button class="btn btn-sm" id="btn-plan-day">Planla</button>
+            <button class="btn btn-sm" id="btn-shift-overdue">Kaydır</button>
+          </div>
+        </div>
+        <div id="tasks-container"></div>
+      </div>
+
+      <!-- Su Kartı -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Su Takibi</h2>
+            <p class="card-subtitle">Bardağa dokunarak su ekleyebilirsin.</p>
+          </div>
+          <span class="link-badge">Hedef: 2,0 L</span>
+        </div>
+        <div class="water-grid">
+          <button class="water-glass-btn" id="water-glass-btn" aria-label="Su ekle">
+            <svg viewBox="0 0 100 130" width="96" height="126">
+              <defs>
+                <clipPath id="glass-clip">
+                  <path d="M18 14 L82 14 L74 114 Q73 120 66 120 L34 120 Q27 120 26 114 Z" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#glass-clip)">
+                <rect x="0" y="0" width="100" height="130" fill="rgba(255,255,255,0.06)" />
+                <rect id="water-fill-rect" x="0" y="120" width="100" height="0" fill="var(--water-1)" style="transition: y 0.45s cubic-bezier(0.22,1,0.36,1), height 0.45s cubic-bezier(0.22,1,0.36,1);" />
+              </g>
+              <path d="M18 14 L82 14 L74 114 Q73 120 66 120 L34 120 Q27 120 26 114 Z" fill="none" stroke="var(--border-strong)" stroke-width="2.5" />
+            </svg>
+          </button>
+          <div class="water-stats">
+            <div class="water-big" id="water-liters">0,00 L</div>
+            <div class="water-bar" id="water-bar"></div>
+            <div class="row wrap">
+              <button class="btn btn-sm btn-primary" id="btn-water-cup">+ Bardak</button>
+              <button class="btn btn-sm" id="btn-water-bottle">+ Şişe 0,5 L</button>
+              <button class="btn btn-sm btn-ghost" id="btn-water-undo">Geri al</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hareket Kartı -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Hareket</h2>
+            <p class="card-subtitle">Haftalık hedefin: 4 gün · Tamamlanan: <strong id="move-count">0</strong>/4</p>
+          </div>
+          <span class="link-badge">→ 15 kg Hedefi</span>
+        </div>
+        <div class="hold-btn-wrap">
+          <button class="hold-btn" id="hold-move-btn">
+            <svg viewBox="0 0 84 84">
+              <circle cx="42" cy="42" r="37" fill="none" stroke="var(--border)" stroke-width="4" />
+              <circle id="hold-ring" cx="42" cy="42" r="37" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="232.48" stroke-dashoffset="232.48" stroke-linecap="round" />
+            </svg>
+            <span id="hold-move-label">Basılı tut</span>
+          </button>
+          <div style="flex: 1;">
+            <div id="move-status" style="font-size: 0.88rem; font-weight: 600;">Bugünkü hareketini işaretlemek için daireye basılı tut.</div>
+            <p class="muted" style="margin: 4px 0 0;">Daire dolduğunda küçük bir kutlama gelecek.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bana Gününü Anlat -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bana gününü anlat</h2>
+            <p class="card-subtitle">Kısaca yaz, listende neleri işaretleyebileceğimizi önereyim.</p>
+          </div>
+        </div>
+        <div class="pill-row">
+          <button class="pill quick-tell" data-text="Spor yaptım">Spor yaptım</button>
+          <button class="pill quick-tell" data-text="2 bardak su içtim">2 bardak su içtim</button>
+          <button class="pill quick-tell" data-text="Kitap okudum">Kitap okudum</button>
+          <button class="pill quick-tell" data-text="Zor bir gündü">Zor bir gündü</button>
+        </div>
+        <textarea id="tell-input" placeholder="Örn: Bugün 20 sayfa kitap okudum ve 2 bardak su içtim..."></textarea>
+        <div class="row-between" style="margin-top: 8px;">
+          <span class="muted">Yerel akıllı analiz (onaylamadan uygulanmaz)</span>
+          <button class="btn btn-sm btn-primary" id="btn-tell-analyze">Öneri Getir</button>
+        </div>
+        <div id="tell-suggestions" style="margin-top: 10px;"></div>
+      </div>
+    </section>
+
+    <!-- 2. HAFTA -->
+    <section class="tab-pane" id="tab-week">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Haftalık Takvim</h2>
+            <p class="card-subtitle">Bloğa dokun bitmiş sayılsın, gün adına dokun o güne git.</p>
+          </div>
+        </div>
+        <div class="pill-row" id="week-area-filters"></div>
+        <div class="week-grid-scroll" id="week-grid-scroll">
+          <div class="week-grid" id="week-grid"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Haftalık Adımlar</h2>
+            <p class="card-subtitle">Aylık kilometre taşlarına giden noktalar.</p>
+          </div>
+        </div>
+        <div id="weekly-steps-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pazar Akşamı Check-in</h2>
+            <p class="card-subtitle">Puanların 52 haftalık ızgaraya kaydedilir.</p>
+          </div>
+        </div>
+        <div id="checkin-sliders"></div>
+        <div class="row-between" style="margin-top: 12px;">
+          <button class="btn btn-primary btn-sm" id="btn-save-checkin">Kaydet & Mektubumu Yaz</button>
+          <span class="muted" id="checkin-avg-label">Ortalama: 3.6/5</span>
+        </div>
+        <div id="weekly-letter-box" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- 3. AY -->
+    <section class="tab-pane" id="tab-month">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Aylık Özet</h2>
+            <p class="card-subtitle">Hikaye formatında ayının en güzel anlarını gör.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-open-wrapped">✨ Life Wrapped</button>
+        </div>
+        <div id="month-focus-badge" class="link-badge" style="display:inline-block;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Yaşam Çarkı</h2>
+            <p class="card-subtitle">En düşük puanlı alan bu ayın odağı olur.</p>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:center; margin: 4px 0 12px;">
+          <svg id="life-wheel-svg" width="270" height="250" viewBox="0 0 270 250"></svg>
+        </div>
+        <div id="life-wheel-controls"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Aylık Kilometre Taşları</h2>
+            <p class="card-subtitle">2027 hedeflerine bağlanan büyük adımlar.</p>
+          </div>
+        </div>
+        <div id="monthly-milestones-list"></div>
+      </div>
+    </section>
+
+    <!-- 4. YIL -->
+    <section class="tab-pane" id="tab-year">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">2027 Rakamlarla</h2>
+            <p class="card-subtitle">Birikim, kitap ve sağlık hedeflerinin canlı özeti.</p>
+          </div>
+        </div>
+        <div class="grid-2" id="year-summary-stats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">2027 Hedeflerim</h2>
+            <p class="card-subtitle">Fotoğraf ekleyebilir, +1/+5 ile ilerleyebilirsin.</p>
+          </div>
+        </div>
+        <div class="pill-row" id="year-area-filters"></div>
+        <div id="year-goals-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">90 Günlük Sprintler</h2>
+            <p class="card-subtitle">Yılı dört yumuşak döneme bölerek ilerle.</p>
+          </div>
+        </div>
+        <div id="sprints-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">52 Haftalık Izgara</h2>
+            <p class="card-subtitle">Pazar check-in puanına göre koyulaşır.</p>
+          </div>
+        </div>
+        <div class="heatmap-grid" id="heatmap-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. VİZYON -->
+    <section class="tab-pane" id="tab-vision">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Yılın Kelimesi & Vizyon</h2>
+            <p class="card-subtitle">Her dokunuşta düzenleyebilirsin.</p>
+          </div>
+        </div>
+        <label class="muted">Yılın kelimesi</label>
+        <input id="vision-word-input" style="margin: 4px 0 10px; font-family: var(--font-serif); font-size: 1.3rem;" />
+        <label class="muted">Vizyon cümlem</label>
+        <textarea id="vision-sentence-input" style="margin: 4px 0 10px;"></textarea>
+        <label class="muted">Dönüştüğüm kişi</label>
+        <textarea id="vision-becoming-input" style="margin: 4px 0 10px;"></textarea>
+        <div class="card" style="margin: 6px 0 0; padding: 12px; background: rgba(230,184,196,0.10);">
+          <div class="muted" style="margin-bottom: 3px;">Günün Olumlaması</div>
+          <div id="daily-affirmation" style="font-family: var(--font-serif); font-size: 1.15rem; font-style: italic;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Vizyon Panosu</h2>
+            <p class="card-subtitle">Fotoğraf yükle, sürükle ve çerçeveni seç.</p>
+          </div>
+          <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+            + Foto
+            <input type="file" id="vision-upload" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+        <div class="row" style="margin-bottom: 10px;">
+          <button class="btn btn-sm" id="btn-frame-cycle">Çerçeve: Polaroid</button>
+          <span class="muted">Görsele dokunarak sürükleyebilirsin.</span>
+        </div>
+        <div class="vision-board" id="vision-board"></div>
+      </div>
+    </section>
+
+    <!-- 6. NOTLAR & ALINTILAR -->
+    <section class="tab-pane" id="tab-notes">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Notlar & Alıntılar</h2>
+            <p class="card-subtitle">Klasörlere ayır, ara ve işaretle.</p>
+          </div>
+          <button class="btn btn-sm" id="btn-new-folder">+ Klasör</button>
+        </div>
+        <input id="notes-search" placeholder="Notlarda veya alıntılarda ara..." style="margin-bottom: 10px;" />
+        <div class="pill-row" id="note-folder-pills"></div>
+        <div class="row" style="margin-bottom: 12px;">
+          <input id="note-new-input" placeholder="Yeni not veya kitap alıntısı..." />
+          <button class="btn btn-primary btn-sm" id="btn-add-note">Ekle</button>
+        </div>
+        <div id="notes-list"></div>
+      </div>
+    </section>
+
+    <!-- 8. EKSTRA (Cilt Bakımı, Okuma/Film, Ders, Kıyafet/Dilek) -->
+    <section class="tab-pane" id="tab-extra">
+      <div class="pill-row" id="extra-subtabs">
+        <button class="pill active" data-sub="skin">✨ Cilt Bakımı</button>
+        <button class="pill" data-sub="books">📚 Okuma & Film</button>
+        <button class="pill" data-sub="study">🇩🇪 Ders Takibi</button>
+        <button class="pill" data-sub="wish">🛍️ Kıyafet & Dilek</button>
+      </div>
+      <div id="extra-content"></div>
+    </section>
+
+    <!-- 9. ASİSTAN -->
+    <section class="tab-pane" id="tab-assistant">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Sena'nın Asistanı</h2>
+            <p class="card-subtitle">Planner'ını görür. Hiçbir değişiklik sen onaylamadan uygulanmaz.</p>
+          </div>
+        </div>
+        <div class="pill-row">
+          <button class="pill assistant-chip" data-prompt="Bugünü planla">Bugünü planla</button>
+          <button class="pill assistant-chip" data-prompt="Zor bir gün, akşamımı hafiflet">Zor bir gün, akşamımı hafiflet</button>
+          <button class="pill assistant-chip" data-prompt="Yarını planla">Yarını planla</button>
+          <button class="pill assistant-chip" data-prompt="Bu haftamı değerlendir">Bu haftamı değerlendir</button>
+        </div>
+        <div class="chat-box" id="chat-box"></div>
+        <div class="row">
+          <input id="chat-input" placeholder="Bir şey sor veya plan değişikliği iste..." />
+          <button class="btn btn-primary btn-sm" id="btn-chat-send">Gönder</button>
+        </div>
+        <p class="muted" style="margin: 10px 0 0; font-size: 0.72rem;">Not: Bu asistan internet veya harici API anahtarı gerektirmeden, akıllı yerel kurallarla cihazında çalışır.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ALT NAVİGASYON -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="today"><span class="ico">☀️</span><span>Günüm</span></button>
+      <button class="nav-btn" data-tab="week"><span class="ico">📅</span><span>Hafta</span></button>
+      <button class="nav-btn" data-tab="month"><span class="ico">🌙</span><span>Ay</span></button>
+      <button class="nav-btn" data-tab="year"><span class="ico">🎯</span><span>Yıl</span></button>
+      <button class="nav-btn" data-tab="vision"><span class="ico">✨</span><span>Vizyon</span></button>
+      <button class="nav-btn" data-tab="notes"><span class="ico">📝</span><span>Notlar</span></button>
+      <button class="nav-btn" data-tab="extra"><span class="ico">🫧</span><span>Ekstra</span></button>
+      <button class="nav-btn" data-tab="assistant"><span class="ico">💬</span><span>Asistan</span></button>
+    </div>
+  </nav>
+
+  <script>
+    /* =====================================================================
+       YARDIMCILAR & SABİTLER
+       ===================================================================== */
+    const STORAGE_KEY = 'sena_life_planner_2027_v2';
+    const START_DATE_2027 = new Date(2027, 0, 1); // 1 Ocak 2027 Cuma
+    const DAYS_TR = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    const AREAS = [
+      { id: 'career', name: 'İş/Kariyer', color: '#e6b8c4' },
+      { id: 'lang', name: 'Dil & Eğitim', color: '#a78bfa' },
+      { id: 'body', name: 'Beden & Sağlık', color: '#86efac' },
+      { id: 'mind', name: 'Zihin & Gelişim', color: '#93c5fd' },
+      { id: 'money', name: 'Para & Birikim', color: '#fcd34d' },
+      { id: 'love', name: 'Sevdiklerim', color: '#fda4af' },
+      { id: 'joy', name: 'Keyif & Film', color: '#f9a8d4' },
+      { id: 'create', name: 'Yaratıcılık', color: '#c4b5fd' }
+    ];
+    const QUOTES = [
+      'Küçük ama düzenli adımlar en büyük hayalleri taşır.',
+      'Bugün mükemmel olmak zorunda değilsin, sadece biraz çaba yeter.',
+      'İdeallerine giden yol, kendine gösterdiğin şefkatle başlar.',
+      'Bugün okuduğun bir sayfa, yarının daha güçlü Sena\'sıdır.',
+      'Yavaş ilerlemek de ilerlemektir, ritmine güven.'
+    ];
+    const AFFIRMATIONS = [
+      'Çabam değerlidir ve beni her gün olmak istediğim kişiye yaklaştırır.',
+      'Zamanımı, enerjimi ve sınırlarımı sevgiyle yönetiyorum.',
+      'Öğrenmeye, gelişmeye ve yeniden başlamaya her zaman yerim var.',
+      'Disiplin benim için bir yük değil, kendime verdiğim zarif bir söz.'
+    ];
+    const SKIN_EVENING_BY_DAY = {
+      0: 'Niacinamide serum & nemlendirici',
+      1: 'Nazik eksfoliasyon (BHA/AHA) & bariyer kremi',
+      2: 'Nemlendirme ve onarım gecesi (Centella)',
+      3: 'Retinol veya peptit serum & yoğun krem',
+      4: 'Hyaluronik asit & uyku maskesi',
+      5: 'Bariyer dinlendirme & sade nemlendirici',
+      6: 'Yüz masajı & besleyici gece bakımı'
+    };
+
+    const getTodayKey = () => new Date().toISOString().slice(0, 10);
+    const getJsDayToMonIdx = (d = new Date()) => (d.getDay() + 6) % 7; // Pzt=0 ... Paz=6
+    const uid = () => Math.random().toString(36).slice(2, 9);
+    const escapeHtml = (str = '') => String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    /* =====================================================================
+       VARSAYILAN SENA 2027 VERİLERİ
+       ===================================================================== */
+    function createDefaultState() {
+      const startDayIdx = 4; // 1 Ocak 2027 Cuma (Pzt=0 ... Cum=4)
+      const baseTasks = [
+        { id: uid(), day: 0, period: 'Sabah', time: '05:30', title: 'Uyanış & 1 bardak su', miniTitle: 'Uyan & birkaç yudum su', area: 'body', goalLink: '2L Su Alışkanlığı', done: false },
+        { id: uid(), day: 0, period: 'Sabah', time: '06:00', title: 'Sabah cilt bakımı rutini', miniTitle: 'Sadece yüzünü yıka & nemlendir', area: 'body', goalLink: 'Cilt Bakımı', done: false },
+        { id: uid(), day: 0, period: 'Öğleden Sonra', time: '08:00', title: 'İş (08:00 - 16:00)', miniTitle: 'İş (öncelikli 1 işe odaklan)', area: 'career', goalLink: 'Klinik Psikolog Yolu', done: false },
+        { id: uid(), day: 0, period: 'Öğleden Sonra', time: '16:30', title: 'Almanca A2 çalış (30 dk)', miniTitle: '5 dk kelime tekrarı yap', area: 'lang', goalLink: 'Almanca A2 Olmak', done: false },
+        { id: uid(), day: 0, period: 'Akşam', time: '19:45', title: 'Eve varış & hafif akşam yemeği', miniTitle: 'Eve varış & dinlenme', area: 'body', goalLink: '15 kg Hedefi', done: false },
+        { id: uid(), day: 0, period: 'Akşam', time: '21:00', title: '20-30 sayfa kitap oku', miniTitle: '5 dk, 3 sayfa oku', area: 'mind', goalLink: '45 Kitap Hedefi', done: false },
+        { id: uid(), day: 0, period: 'Akşam', time: '22:00', title: 'Gece cilt bakımı', miniTitle: 'Yüzünü sil & krem sür', area: 'body', goalLink: 'Cilt Bakımı', done: false },
+        { id: uid(), day: 0, period: 'Akşam', time: '22:30', title: 'Ekransız yatış hazırlığı', miniTitle: 'Telefonu kenara bırak', area: 'mind', goalLink: 'Uyku Düzeni', done: false }
+      ];
+
+      // Haftanın diğer günlerine gerçekçi dağılım
+      const tasks = [];
+      for (let d = 0; d < 7; d++) {
+        if (d < 5) {
+          baseTasks.forEach(t => {
+            if (t.title.includes('Almanca') && ![0, 2, 4].includes(d)) {
+              tasks.push({ ...t, id: uid(), day: d, title: 'İngilizce 5-10 sayfa oku', miniTitle: '2 sayfa İngilizce oku', goalLink: '5 İngilizce Kitap' });
+            } else {
+              tasks.push({ ...t, id: uid(), day: d });
+            }
+          });
+        } else {
+          tasks.push(
+            { id: uid(), day: d, period: 'Sabah', time: '09:00', title: 'Huzurlu uyanış & kahvaltı', miniTitle: 'Sakin bir kahve', area: 'joy', goalLink: 'Dinlenme', done: false },
+            { id: uid(), day: d, period: 'Sabah', time: '10:30', title: 'Sabah cilt bakımı', miniTitle: 'Hızlı nemlendirme', area: 'body', goalLink: 'Cilt Bakımı', done: false },
+            { id: uid(), day: d, period: 'Öğleden Sonra', time: d === 6 ? '14:00' : '13:30', title: d === 6 ? 'İngilizce dersi ver (14:00-15:00)' : 'Ders çalışma & Almanca tekrar', miniTitle: d === 6 ? 'Dersi tamamla' : '15 dk tekrar', area: 'lang', goalLink: d === 6 ? 'İngilizce Öğretmenliği' : 'Almanca A2 Olmak', done: false },
+            { id: uid(), day: d, period: 'Akşam', time: '18:30', title: 'Sevdiklerinle vakit veya film', miniTitle: 'Kısa bir mola', area: 'love', goalLink: 'Keyif & Film', done: false },
+            { id: uid(), day: d, period: 'Akşam', time: '21:15', title: '20-30 sayfa kitap oku', miniTitle: '5 sayfa oku', area: 'mind', goalLink: '45 Kitap Hedefi', done: false }
+          );
+        }
+      }
+
+      return {
+        theme: 'dark',
+        lastSplashDate: '',
+        energy: 3,
+        selectedDay: startDayIdx,
+        waterLiters: 0.75,
+        waterHistory: [0.25, 0.25, 0.25],
+        movementDays: 2,
+        movementDoneToday: false,
+        vision: {
+          word: 'Çaba & İdealler',
+          sentence: '2027 yılında kendime verdiğim sözleri tutan, sabırla öğrenen ve dengeli yaşayan bir Sena inşa ediyorum.',
+          becoming: 'İdeallerime ulaşabilen, ulaşamasa da bunun için çabalayan biri.',
+          frame: 'polaroid',
+          items: [
+            { id: uid(), label: 'Almanca A2', x: 16, y: 20, img: 'https://placehold.co/240x180/3a1929/e6b8c4?text=Almanca+A2' },
+            { id: uid(), label: 'MacBook 2027', x: 152, y: 42, img: 'https://placehold.co/240x180/2c1a40/f2dce0?text=Mac+Birikim' }
+          ]
+        },
+        goals: [
+          { id: 'g1', title: 'Almanca A2 Olmak', area: 'lang', why: 'Kendimi geliştirmek ve yeni fırsatlar için', current: 3, target: 12, unit: 'modül', photo: '' },
+          { id: 'g2', title: '40-45 Kitap Okumak', area: 'mind', why: 'Klinik psikoloji ve genel kültür derinliği', current: 6, target: 45, unit: 'kitap', photo: '' },
+          { id: 'g3', title: '4-5 İngilizce Kitap Bitirmek', area: 'lang', why: 'İngilizce akıcılığımı korumak', current: 1, target: 5, unit: 'kitap', photo: '' },
+          { id: 'g4', title: 'Mac İçin Birikim', area: 'money', why: 'İş ve üretim düzenimi rahatlatmak', current: 1250, target: 7000, unit: 'zł', photo: '' },
+          { id: 'g5', title: 'Genel Birikim', area: 'money', why: 'Kendimi güvende hissetmek için', current: 400, target: 2000, unit: 'zł', photo: '' },
+          { id: 'g6', title: 'Instagram Sayfamı Açmak', area: 'create', why: 'Kitap ve psikoloji notlarımı paylaşmak', current: 1, target: 4, unit: 'adım', photo: '' },
+          { id: 'g7', title: 'Sağlıklı Yaşam: 15 kg Vermek', area: 'body', why: 'Daha enerjik ve hafif hissetmek', current: 2, target: 15, unit: 'kg', photo: '' },
+          { id: 'g8', title: 'Klinik Psikolog Olarak Çalışmak', area: 'career', why: 'Hayalimdeki meslekte adım adım ilerlemek', current: 2, target: 10, unit: 'adım', photo: '' }
+        ],
+        habits: [
+          { id: 'h1', title: 'Günde 20-30 sayfa kitap oku', done: true },
+          { id: 'h2', title: 'Almanca çalış (3 gün/hafta)', done: false },
+          { id: 'h3', title: 'İngilizce 5-10 sayfa oku (3 gün/hafta)', done: false },
+          { id: 'h4', title: 'Günlük 2 litre su', done: false },
+          { id: 'h5', title: 'Hareket / egzersiz (4 gün/hafta)', done: true },
+          { id: 'h6', title: 'Cilt bakımı sabah & gece', done: false },
+          { id: 'h7', title: '22:30 ekransız yatış hazırlığı', done: false }
+        ],
+        tasks,
+        weeklySteps: [
+          { id: uid(), title: '3 gün Almanca A2 çalış', done: 1, total: 3, link: 'Almanca A2' },
+          { id: uid(), title: '3 gün İngilizce kitap oku', done: 2, total: 3, link: '5 İngilizce Kitap' },
+          { id: uid(), title: 'Haftada 4 gün hareket et', done: 2, total: 4, link: '15 kg Hedefi' },
+          { id: uid(), title: 'Pazar 14:00 İngilizce dersini ver', done: 0, total: 1, link: 'Eğitim' }
+        ],
+        monthlyMilestones: [
+          { id: uid(), title: 'Almanca A2.1 ilk 2 üniteyi bitir', goal: 'Almanca A2 Olmak', done: false },
+          { id: uid(), title: 'Bu ay en az 4 kitap bitir', goal: '45 Kitap Hedefi', done: false },
+          { id: uid(), title: 'Mac birikimine +700 zł ekle', goal: 'Mac İçin Birikim', done: true },
+          { id: uid(), title: 'Instagram sayfa adını ve konseptini seç', goal: 'Instagram Sayfamı Açmak', done: false }
+        ],
+        wheel: { career: 6, lang: 5, body: 5, mind: 8, money: 4, love: 7, joy: 6, create: 4 },
+        checkin: { energy: 4, sleep: 3, focus: 4, love: 4, joy: 3 },
+        weeklyLetter: '',
+        heatmap52: Array.from({ length: 52 }, (_, i) => i < 4 ? (3 + (i % 2)) : 0),
+        folders: ['Gelen Kutusu', 'Fikirler', 'Yapılacak', 'Kişisel', 'Alıntılar'],
+        activeFolder: 'Gelen Kutusu',
+        notes: [
+          { id: uid(), folder: 'Alıntılar', text: 'Kendine karşı nazik ol, çünkü sen de sürekli büyüyen bir hikâyesin.', done: false },
+          { id: uid(), folder: 'Fikirler', text: 'Instagram sayfası için kitap özeti ve psikoloji mini notları serisi.', done: false },
+          { id: uid(), folder: 'Yapılacak', text: 'Hafta sonu Almanca çalışma kartlarını düzenle.', done: false }
+        ],
+        skincare: {
+          morning: [
+            { id: uid(), text: 'Nazik yüz temizleyici', done: true },
+            { id: uid(), text: 'Nemlendirici krem', done: true },
+            { id: uid(), text: 'Güneş kremi (SPF 50)', done: false }
+          ],
+          evening: [
+            { id: uid(), text: 'Makyaj / güneş kremi temizliği', done: false },
+            { id: uid(), text: 'Günün aktif ürünü', done: false },
+            { id: uid(), text: 'Gece nemlendiricisi & dudak balmı', done: false }
+          ]
+        },
+        books: [
+          { id: uid(), title: 'İnsan Olmak', lang: 'TR', pages: 120, total: 240, done: false },
+          { id: uid(), title: 'Atomic Habits', lang: 'EN', pages: 45, total: 320, done: false }
+        ],
+        movies: [
+          { id: uid(), title: 'Before Sunrise', done: false },
+          { id: uid(), title: 'Good Will Hunting', done: true },
+          { id: uid(), title: 'La La Land', done: false }
+        ],
+        studyLog: [
+          { id: uid(), text: 'Almanca A2: Perfekt zaman alıştırmaları', done: true },
+          { id: uid(), text: 'Pazar 14:00-15:00 İngilizce dersi materyali hazırla', done: false }
+        ],
+        wishlist: [
+          { id: uid(), cat: 'Kıyafet', text: 'Bordo triko kazak', done: false },
+          { id: uid(), cat: 'Kıyafet', text: 'Günlük rahat krem trençkot', done: false },
+          { id: uid(), cat: 'Dilek', text: 'MacBook Air 2027 hedefi', done: false }
+        ],
+        chat: [
+          { role: 'ai', text: 'Merhaba Sena! 2027 planner\'ını görebiliyorum. İstersen bugünü senin tempona göre düzenleyelim veya zor bir günse akşamını hafifletelim.' }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let undoSnapshot = null;
+    let activeWeekArea = 'all';
+    let activeYearArea = 'all';
+    let activeExtraSub = 'skin';
+    let pendingProposal = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...createDefaultState(), ...parsed };
+        }
+      } catch (e) { console.warn('State okunamadı', e); }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function snapshotForUndo() {
+      undoSnapshot = JSON.parse(JSON.stringify(state));
+    }
+
+    function showToast(msg, allowUndo = false) {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>` + (allowUndo ? `<button class="btn btn-sm btn-primary" style="min-height:28px; padding:0 10px;">Geri al</button>` : '');
+      if (allowUndo) {
+        el.querySelector('button').onclick = () => {
+          if (undoSnapshot) {
+            state = undoSnapshot;
+            undoSnapshot = null;
+            saveState();
+            renderAll();
+            showToast('Değişiklik geri alındı.');
+          }
+          el.remove();
+        };
+      }
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, allowUndo ? 5000 : 2800);
+    }
+
+    /* =====================================================================
+       KONFETİ & KÜÇÜK KUTLAMALAR
+       ===================================================================== */
+    function launchConfetti(count = 65) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#e6b8c4', '#c997a6', '#fcd34d', '#a78bfa', '#86efac', '#fff'];
+      const pieces = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 40,
+        r: 4 + Math.random() * 5,
+        dx: -2 + Math.random() * 4,
+        dy: 3 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 0
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          p.dy += 0.08;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 0.7);
+        });
+        frame++;
+        if (frame < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return 'Günaydın Sena';
+      if (h < 18) return 'İyi öğleden sonralar Sena';
+      return 'İyi akşamlar Sena';
+    }
+
+    /* =====================================================================
+       TEMA & AÇILIŞ EKRANI
+       ===================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+    }
+
+    document.getElementById('theme-toggle').onclick = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    };
+
+    function maybeShowSplash() {
+      const todayKey = getTodayKey();
+      const splash = document.getElementById('splash-screen');
+      if (state.lastSplashDate === todayKey) {
+        splash.classList.add('hidden');
+        return;
+      }
+      document.getElementById('splash-date').textContent = '1 Ocak 2027, Cuma';
+      document.getElementById('splash-greeting').textContent = getGreeting();
+      document.getElementById('splash-quote').textContent = QUOTES[0];
+      document.getElementById('splash-word').textContent = state.vision.word || 'Çaba & İdealler';
+      splash.classList.remove('hidden');
+    }
+
+    function dismissSplash(energy) {
+      if (energy) {
+        state.energy = energy;
+        if (energy <= 2) showToast('Enerjin düşük görünüyor, görevler mini hallerine geçti.');
+        else showToast(`Enerjin ${energy}/5 olarak ayarlandı.`);
+      }
+      state.lastSplashDate = getTodayKey();
+      saveState();
+      document.getElementById('splash-screen').classList.add('hidden');
+      renderAll();
+    }
+
+    document.querySelectorAll('.battery-btn').forEach(btn => {
+      btn.onclick = () => dismissSplash(Number(btn.dataset.energy));
+    });
+    document.getElementById('splash-skip').onclick = () => dismissSplash();
+    document.getElementById('energy-pill-btn').onclick = () => {
+      state.energy = (state.energy % 5) + 1;
+      saveState();
+      renderAll();
+      showToast(state.energy <= 2 ? `Enerji ${state.energy}/5 · Mini mod açık` : `Enerji ${state.energy}/5 · Normal mod`);
+    };
+
+    /* =====================================================================
+       SEKME GEÇİŞİ
+       ===================================================================== */
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'week') centerTodayWeekCol();
+      };
+    });
+
+    /* =====================================================================
+       1. GÜNÜM RENDER
+       ===================================================================== */
+    function renderToday() {
+      document.getElementById('header-greeting').textContent = getGreeting();
+      document.getElementById('header-subtitle').textContent = `2027 · ${state.vision.word || 'Çaba & İdealler'} yılı`;
+      document.getElementById('energy-pill-btn').textContent = `⚡ ${state.energy}/5`;
+      document.getElementById('today-energy-label').textContent = state.energy <= 2 ? 'Mini mod aktif' : 'Normal mod';
+
+      // Gün hapları (1 Ocak 2027 Cuma başlangıçlı hafta)
+      const dayPills = document.getElementById('day-pills');
+      const baseMon = new Date(2026, 11, 28); // 28 Ara Pzt -> 1 Oca Cuma
+      dayPills.innerHTML = DAYS_TR.map((dName, i) => {
+        const dt = new Date(baseMon);
+        dt.setDate(baseMon.getDate() + i);
+        const label = dt.getDate() === 1 && dt.getMonth() === 0 ? '1 Oca' : dt.getDate();
+        return `<button class="pill day-pill ${state.selectedDay === i ? 'active' : ''}" data-day="${i}">
+          <span class="d-name">${dName}</span>
+          <span class="d-num">${label}</span>
+        </button>`;
+      }).join('');
+      dayPills.querySelectorAll('.day-pill').forEach(b => {
+        b.onclick = () => { state.selectedDay = Number(b.dataset.day); saveState(); renderToday(); };
+      });
+
+      const dayTasks = state.tasks.filter(t => t.day === state.selectedDay).sort((a, b) => a.time.localeCompare(b.time));
+      document.getElementById('today-plan-title').textContent = `${DAYS_TR[state.selectedDay]} Planı`;
+
+      // Sıradaki iş
+      const next = dayTasks.find(t => !t.done);
+      const nextCard = document.getElementById('next-task-card');
+      if (next) {
+        const isMini = state.energy <= 2;
+        nextCard.innerHTML = `
+          <div>
+            <div style="font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent);">Sıradaki · ${escapeHtml(next.time)}</div>
+            <div style="font-family:var(--font-serif); font-size:1.25rem; font-weight:600; margin-top:2px;">${escapeHtml(isMini ? (next.miniTitle || next.title) : next.title)}</div>
+            <div class="muted" style="font-size:0.73rem;">→ ${escapeHtml(next.goalLink)}</div>
+          </div>
+          <button class="btn btn-primary btn-icon" id="btn-complete-next" title="Bitir">→</button>
+        `;
+        document.getElementById('btn-complete-next').onclick = () => toggleTask(next.id);
+      } else {
+        nextCard.innerHTML = `<div><div style="font-family:var(--font-serif); font-size:1.2rem;">Bugünün tüm maddeleri tamam! ✨</div><div class="muted">Harika bir iş çıkardın Sena.</div></div>`;
+      }
+
+      // Günün Halkaları (Noktalı 3 iç içe SVG halka)
+      const planPct = dayTasks.length ? Math.round((dayTasks.filter(t => t.done).length / dayTasks.length) * 100) : 0;
+      const waterPct = Math.min(100, Math.round((state.waterLiters / 2) * 100));
+      const habPct = state.habits.length ? Math.round((state.habits.filter(h => h.done).length / state.habits.length) * 100) : 0;
+      drawDottedRings([
+        { label: 'Plan', pct: planPct, color: '#e6b8c4', r: 58 },
+        { label: 'Su', pct: waterPct, color: '#93c5fd', r: 44 },
+        { label: 'Alışkanlık', pct: habPct, color: '#86efac', r: 30 }
+      ]);
+
+      // Görev listesi gruplanmış
+      const container = document.getElementById('tasks-container');
+      const periods = ['Sabah', 'Öğleden Sonra', 'Akşam'];
+      container.innerHTML = periods.map(p => {
+        const list = dayTasks.filter(t => t.period === p);
+        if (!list.length) return '';
+        return `<div class="section-label"><span>${p}</span><span>${list.filter(t => t.done).length}/${list.length}</span></div>` +
+          list.map(t => {
+            const area = AREAS.find(a => a.id === t.area) || AREAS[0];
+            const isMini = state.energy <= 2;
+            const titleText = isMini && t.miniTitle ? t.miniTitle : t.title;
+            return `<div class="task-item ${t.done ? 'done' : ''}" data-id="${t.id}">
+              <button class="task-check" data-check="${t.id}">✓</button>
+              <div class="task-body">
+                <div class="task-top">
+                  <span class="area-dot" style="background:${area.color}"></span>
+                  <span class="task-time">${escapeHtml(t.time)}</span>
+                  <span class="task-title">${escapeHtml(titleText)}</span>
+                </div>
+                <div class="task-meta">
+                  <span class="link-badge">→ ${escapeHtml(t.goalLink)}</span>
+                  ${isMini ? `<span class="mini-badge">mini</span>` : ''}
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-del="${t.id}" style="min-height:28px; padding:0 6px;">✕</button>
+            </div>`;
+          }).join('');
+      }).join('') || `<p class="muted">Bu gün için henüz madde yok. "+" ile ekleyebilirsin.</p>`;
+
+      container.querySelectorAll('[data-check]').forEach(b => b.onclick = () => toggleTask(b.dataset.check));
+      container.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteTask(b.dataset.del));
+
+      // Su
+      document.getElementById('water-liters').textContent = state.waterLiters.toFixed(2).replace('.', ',') + ' L';
+      const fillH = Math.min(100, (state.waterLiters / 2) * 100) * 1.06;
+      const fillRect = document.getElementById('water-fill-rect');
+      fillRect.setAttribute('y', 120 - fillH);
+      fillRect.setAttribute('height', fillH);
+      const segs = Math.min(8, Math.round(state.waterLiters / 0.25));
+      document.getElementById('water-bar').innerHTML = Array.from({ length: 8 }, (_, i) => `<div class="water-seg ${i < segs ? 'filled' : ''}"></div>`).join('');
+
+      // Hareket
+      document.getElementById('move-count').textContent = state.movementDays;
+      document.getElementById('move-status').textContent = state.movementDoneToday ? 'Done, nice. Bugünkü hareketin tamamlandı! ✨' : 'Bugünkü hareketini işaretlemek için daireye basılı tut.';
+    }
+
+    function drawDottedRings(rings) {
+      const svg = document.getElementById('rings-svg');
+      const cx = 68, cy = 68;
+      let html = '';
+      rings.forEach(ring => {
+        const dots = 24;
+        const activeCount = Math.round((ring.pct / 100) * dots);
+        for (let i = 0; i < dots; i++) {
+          const angle = (i / dots) * Math.PI * 2 - Math.PI / 2;
+          const x = cx + ring.r * Math.cos(angle);
+          const y = cy + ring.r * Math.sin(angle);
+          const on = i < activeCount;
+          html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 3.2 : 2.1}" fill="${on ? ring.color : 'rgba(255,255,255,0.14)'}" />`;
+        }
+      });
+      svg.innerHTML = html;
+      document.getElementById('rings-legend').innerHTML = rings.map(r => `
+        <div class="ring-leg-row">
+          <div class="ring-leg-left"><span class="area-dot" style="background:${r.color}"></span><span>${r.label}</span></div>
+          <strong>%${r.pct}</strong>
+        </div>
+      `).join('');
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      if (t.done) {
+        showToast('Harika! Bir adım daha attın. ✨');
+        const dayTasks = state.tasks.filter(x => x.day === state.selectedDay);
+        if (dayTasks.length && dayTasks.every(x => x.done)) {
+          launchConfetti(90);
+          showToast('Tebrikler Sena! Günün tüm maddelerini bitirdin! 🎉');
+        }
+      }
+      saveState();
+      renderToday();
+      renderWeek();
+    }
+
+    function deleteTask(id) {
+      snapshotForUndo();
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      renderToday();
+      renderWeek();
+      showToast('Madde silindi.', true);
+    }
+
+    // Su butonları
+    function addWater(amount) {
+      state.waterLiters = Math.min(4, +(state.waterLiters + amount).toFixed(2));
+      state.waterHistory.push(amount);
+      if (state.waterLiters >= 2) showToast('2 litre hedefi tamam! Çok iyi gidiyorsun. 💧');
+      saveState();
+      renderToday();
+    }
+    document.getElementById('water-glass-btn').onclick = () => addWater(0.25);
+    document.getElementById('btn-water-cup').onclick = () => addWater(0.25);
+    document.getElementById('btn-water-bottle').onclick = () => addWater(0.5);
+    document.getElementById('btn-water-undo').onclick = () => {
+      const last = state.waterHistory.pop();
+      if (last) {
+        state.waterLiters = Math.max(0, +(state.waterLiters - last).toFixed(2));
+        saveState();
+        renderToday();
+      }
+    };
+
+    // Hareket basılı tutma
+    let holdTimer = null;
+    let holdStart = 0;
+    const holdBtn = document.getElementById('hold-move-btn');
+    const holdRing = document.getElementById('hold-ring');
+    const startHold = (e) => {
+      e.preventDefault();
+      if (state.movementDoneToday) return;
+      holdStart = Date.now();
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        const pct = Math.min(1, (Date.now() - holdStart) / 900);
+        holdRing.style.strokeDashoffset = 232.48 * (1 - pct);
+        if (pct >= 1) {
+          clearInterval(holdTimer);
+          state.movementDoneToday = true;
+          state.movementDays = Math.min(7, state.movementDays + 1);
+          saveState();
+          renderToday();
+          launchConfetti(70);
+          showToast('Done, nice. Hareket tamamlandı! 💪');
+        }
+      }, 24);
+    };
+    const endHold = () => {
+      clearInterval(holdTimer);
+      if (!state.movementDoneToday) holdRing.style.strokeDashoffset = 232.48;
+    };
+    holdBtn.addEventListener('mousedown', startHold);
+    holdBtn.addEventListener('touchstart', startHold);
+    window.addEventListener('mouseup', endHold);
+    window.addEventListener('touchend', endHold);
+
+    // Görev ekleme modalı
+    document.getElementById('btn-add-task').onclick = () => {
+      openModal(`
+        <h3 class="card-title" style="margin-bottom:12px;">Yeni Madde Ekle</h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <input id="m-title" placeholder="Ne yapacaksın?" />
+          <input id="m-mini" placeholder="Mini hali (düşük enerji için, opsiyonel)" />
+          <div class="grid-2">
+            <input id="m-time" type="time" value="18:00" />
+            <select id="m-period"><option>Sabah</option><option>Öğleden Sonra</option><option selected>Akşam</option></select>
+          </div>
+          <select id="m-area">${AREAS.map(a => `<option value="${a.id}">${a.name}</option>`).join('')}</select>
+          <input id="m-goal" placeholder="Bağlı hedef (örn: 45 Kitap Hedefi)" value="Genel Gelişim" />
+          <div class="row-between" style="margin-top:6px;">
+            <button class="btn" onclick="closeModal()">Vazgeç</button>
+            <button class="btn btn-primary" id="m-save">Ekle</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('m-save').onclick = () => {
+        const title = document.getElementById('m-title').value.trim();
+        if (!title) return;
+        state.tasks.push({
+          id: uid(),
+          day: state.selectedDay,
+          period: document.getElementById('m-period').value,
+          time: document.getElementById('m-time').value,
+          title,
+          miniTitle: document.getElementById('m-mini').value.trim() || title,
+          area: document.getElementById('m-area').value,
+          goalLink: document.getElementById('m-goal').value.trim() || 'Genel',
+          done: false
+        });
+        saveState();
+        closeModal();
+        renderToday();
+        renderWeek();
+        showToast('Yeni madde eklendi.');
+      };
+    };
+
+    // Planla & Kaydır
+    document.getElementById('btn-plan-day').onclick = () => {
+      state.energy = 2;
+      saveState();
+      renderToday();
+      showToast('Günün akışını yumuşak mini moda alıp düzenledim.');
+    };
+    document.getElementById('btn-shift-overdue').onclick = () => {
+      snapshotForUndo();
+      const nextDay = (state.selectedDay + 1) % 7;
+      let moved = 0;
+      state.tasks.forEach(t => {
+        if (t.day === state.selectedDay && !t.done && t.period === 'Akşam') {
+          t.day = nextDay;
+          moved++;
+        }
+      });
+      saveState();
+      renderToday();
+      renderWeek();
+      showToast(`${moved} akşam maddesi yarına kaydırıldı.`, true);
+    };
+
+    // Bana gününü anlat
+    document.querySelectorAll('.quick-tell').forEach(b => {
+      b.onclick = () => { document.getElementById('tell-input').value = b.dataset.text; };
+    });
+    document.getElementById('btn-tell-analyze').onclick = () => {
+      const txt = document.getElementById('tell-input').value.toLowerCase();
+      const sugBox = document.getElementById('tell-suggestions');
+      const actions = [];
+      if (txt.includes('su')) actions.push({ label: '+0,5 L su ekle', run: () => addWater(0.5) });
+      if (txt.includes('kitap') || txt.includes('oku')) actions.push({ label: 'Kitap okuma maddesini işaretle', run: () => {
+        const t = state.tasks.find(x => x.day === state.selectedDay && x.title.toLowerCase().includes('kitap'));
+        if (t && !t.done) toggleTask(t.id);
+      }});
+      if (txt.includes('spor') || txt.includes('hareket')) actions.push({ label: 'Hareketi tamamlandı say', run: () => {
+        if (!state.movementDoneToday) { state.movementDoneToday = true; state.movementDays++; saveState(); renderToday(); }
+      }});
+      if (txt.includes('zor')) actions.push({ label: 'Mini moda geç (enerji 2/5)', run: () => { state.energy = 2; saveState(); renderToday(); }});
+
+      if (!actions.length) {
+        sugBox.innerHTML = `<div class="muted">Notunu aldım Sena! İstersen yukarıdaki butonlarla doğrudan işaretleyebilirsin.</div>`;
+        return;
+      }
+      sugBox.innerHTML = actions.map((a, i) => `<button class="btn btn-sm btn-primary" style="margin:4px 6px 0 0;" data-sug="${i}">✓ ${a.label}</button>`).join('');
+      sugBox.querySelectorAll('[data-sug]').forEach(btn => {
+        btn.onclick = () => { actions[Number(btn.dataset.sug)].run(); showToast('Öneri uygulandı.'); sugBox.innerHTML = ''; };
+      });
+    };
+
+    /* =====================================================================
+       2. HAFTA RENDER
+       ===================================================================== */
+    function renderWeek() {
+      const filterRow = document.getElementById('week-area-filters');
+      filterRow.innerHTML = `<button class="pill ${activeWeekArea === 'all' ? 'active' : ''}" data-area="all">Tümü</button>` +
+        AREAS.map(a => `<button class="pill ${activeWeekArea === a.id ? 'active' : ''}" data-area="${a.id}"><span class="area-dot" style="background:${a.color}"></span>${a.name}</button>`).join('');
+      filterRow.querySelectorAll('.pill').forEach(b => {
+        b.onclick = () => { activeWeekArea = b.dataset.area; renderWeek(); };
+      });
+
+      const grid = document.getElementById('week-grid');
+      const todayIdx = getJsDayToMonIdx();
+      grid.innerHTML = DAYS_TR.map((dName, d) => {
+        const list = state.tasks.filter(t => t.day === d && (activeWeekArea === 'all' || t.area === activeWeekArea))
+          .sort((a, b) => a.time.localeCompare(b.time));
+        return `<div class="week-col ${d === todayIdx ? 'today' : ''}" data-wday="${d}">
+          <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:center; margin-bottom:6px; font-weight:700;" data-jump="${d}">${dName}</button>
+          ${list.map(t => {
+            const area = AREAS.find(a => a.id === t.area) || AREAS[0];
+            return `<div class="week-block ${t.done ? 'done' : ''}" style="border-left-color:${area.color}" data-wtog="${t.id}">
+              <div style="font-size:0.65rem; opacity:0.8;">${t.time}</div>
+              <div>${escapeHtml(t.title)}</div>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('');
+      grid.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => {
+        state.selectedDay = Number(b.dataset.jump);
+        saveState();
+        document.querySelector('.nav-btn[data-tab="today"]').click();
+        renderToday();
+      });
+      grid.querySelectorAll('[data-wtog]').forEach(b => b.onclick = () => toggleTask(b.dataset.wtog));
+
+      // Haftalık adımlar
+      document.getElementById('weekly-steps-list').innerHTML = state.weeklySteps.map((s, idx) => `
+        <div class="row-between" style="padding:8px 0; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:0.86rem; font-weight:500;">${escapeHtml(s.title)}</div>
+            <div class="muted" style="font-size:0.72rem;">→ ${escapeHtml(s.link)}</div>
+          </div>
+          <div class="row">
+            ${Array.from({ length: s.total }, (_, i) => `<button class="area-dot" style="width:16px; height:16px; background:${i < s.done ? 'var(--accent)' : 'rgba(255,255,255,0.14)'}" data-step="${idx}" data-val="${i + 1}"></button>`).join('')}
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-step]').forEach(b => {
+        b.onclick = () => {
+          state.weeklySteps[Number(b.dataset.step)].done = Number(b.dataset.val);
+          saveState();
+          renderWeek();
+        };
+      });
+
+      // Check-in kaydırıcıları
+      const labels = { energy: 'Enerji', sleep: 'Uyku', focus: 'Odak', love: 'Sevdiklerim', joy: 'Keyif' };
+      document.getElementById('checkin-sliders').innerHTML = Object.keys(labels).map(k => `
+        <div style="margin-bottom:8px;">
+          <div class="row-between"><span style="font-size:0.82rem;">${labels[k]}</span><strong>${state.checkin[k]}/5</strong></div>
+          <input class="range-slider" type="range" min="1" max="5" value="${state.checkin[k]}" data-ck="${k}" />
+        </div>
+      `).join('');
+      const vals = Object.values(state.checkin);
+      const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+      document.getElementById('checkin-avg-label').textContent = `Ortalama: ${avg}/5`;
+      document.querySelectorAll('[data-ck]').forEach(r => {
+        r.oninput = () => { state.checkin[r.dataset.ck] = Number(r.value); saveState(); renderWeek(); };
+      });
+      if (state.weeklyLetter) {
+        document.getElementById('weekly-letter-box').innerHTML = `<div class="card" style="margin:0; padding:12px; background:rgba(230,184,196,0.10); font-family:var(--font-serif); font-size:1.05rem; line-height:1.45;">${escapeHtml(state.weeklyLetter)}</div>`;
+      }
+    }
+
+    function centerTodayWeekCol() {
+      const col = document.querySelector('.week-col.today');
+      if (col) col.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    document.getElementById('btn-save-checkin').onclick = () => {
+      const avg = Object.values(state.checkin).reduce((a, b) => a + b, 0) / 5;
+      state.heatmap52[0] = Math.round(avg);
+      state.weeklyLetter = `Sevgili Sena, bu hafta ortalama ${avg.toFixed(1)}/5 puanla ilerledin. Mükemmel değil ama gerçek bir çaba gösterdin; gelecek hafta uyku düzenine ve kendine ayırdığın küçük okuma molalarına biraz daha yer açalım.`;
+      saveState();
+      renderWeek();
+      renderYear();
+      showToast('Haftalık check-in kaydedildi ve mektubun yazıldı.');
+    };
+
+    /* =====================================================================
+       3. AY RENDER (Yaşam Çarkı + Life Wrapped)
+       ===================================================================== */
+    function renderMonth() {
+      // En düşük alanı bul
+      let lowest = AREAS[0];
+      AREAS.forEach(a => { if ((state.wheel[a.id] || 0) < (state.wheel[lowest.id] || 0)) lowest = a; });
+      document.getElementById('month-focus-badge').textContent = `Bu ayın odağı: ${lowest.name} (${state.wheel[lowest.id]}/10)`;
+
+      // Radar / Yaşam çarkı SVG
+      const svg = document.getElementById('life-wheel-svg');
+      const cx = 135, cy = 125, maxR = 88;
+      let html = '';
+      [2, 4, 6, 8, 10].forEach(lvl => {
+        const r = (lvl / 10) * maxR;
+        html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="1" />`;
+      });
+      const pts = AREAS.map((a, i) => {
+        const ang = (i / AREAS.length) * Math.PI * 2 - Math.PI / 2;
+        const val = state.wheel[a.id] || 5;
+        const r = (val / 10) * maxR;
+        const lx = cx + (maxR + 24) * Math.cos(ang);
+        const ly = cy + (maxR + 20) * Math.sin(ang);
+        html += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="9" fill="var(--text-muted)">${a.name.split(' ')[0]}</text>`;
+        return `${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`;
+      }).join(' ');
+      html += `<polygon points="${pts}" fill="rgba(230,184,196,0.28)" stroke="var(--accent)" stroke-width="2" />`;
+      svg.innerHTML = html;
+
+      document.getElementById('life-wheel-controls').innerHTML = AREAS.map(a => `
+        <div class="row-between" style="margin-bottom:6px;">
+          <span style="font-size:0.78rem; width:110px;">${a.name}</span>
+          <input class="range-slider" type="range" min="1" max="10" value="${state.wheel[a.id] || 5}" data-wheel="${a.id}" />
+          <strong style="font-size:0.78rem; width:26px; text-align:right;">${state.wheel[a.id] || 5}</strong>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-wheel]').forEach(r => {
+        r.oninput = () => { state.wheel[r.dataset.wheel] = Number(r.value); saveState(); renderMonth(); };
+      });
+
+      document.getElementById('monthly-milestones-list').innerHTML = state.monthlyMilestones.map(m => `
+        <div class="task-item ${m.done ? 'done' : ''}">
+          <button class="task-check" data-ms="${m.id}">✓</button>
+          <div class="task-body">
+            <div class="task-title">${escapeHtml(m.title)}</div>
+            <div class="task-meta"><span class="link-badge">→ ${escapeHtml(m.goal)}</span></div>
+          </div>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-ms]').forEach(b => {
+        b.onclick = () => {
+          const m = state.monthlyMilestones.find(x => x.id === b.dataset.ms);
+          if (m) { m.done = !m.done; saveState(); renderMonth(); }
+        };
+      });
+    }
+
+    // Life Wrapped Hikaye
+    let storyIdx = 0;
+    let storyTimer = null;
+    const getStorySlides = () => [
+      { title: 'Bu Ay Seninle', big: '24 Gün', text: 'Kendine verdiğin sözleri tutmak için adım attın.' },
+      { title: 'En Çok Yaptığın', big: 'Kitap', text: 'Akşam okuma ritüelin en istikrarlı alışkanlığın oldu.' },
+      { title: 'Toplam Su', big: '48 Litre', text: 'Bedenin her bardakla daha canlı ve enerjik.' },
+      { title: 'Okunan Sayfa', big: '640 sf', text: 'Klinik psikoloji ve kişisel gelişim yolunda büyük katkı.' },
+      { title: 'En İyi Günün', big: 'Pazar', text: 'İngilizce dersinin ardından kendine ayırdığın sakin akşam.' },
+      { title: 'Sena\'ya Not', big: state.vision.word, text: 'Mükemmel değil, istikrarlı bir çaba gösterdin. Gelecek ay da seninle gurur duymaya devam et.' }
+    ];
+    function openStory() {
+      storyIdx = 0;
+      document.getElementById('story-modal').classList.add('open');
+      renderStorySlide();
+    }
+    function renderStorySlide() {
+      const slides = getStorySlides();
+      document.getElementById('story-bars').innerHTML = slides.map((_, i) => `<div class="story-bar"><div class="story-bar-fill" style="width:${i < storyIdx ? '100%' : (i === storyIdx ? '100%' : '0%')}"></div></div>`).join('');
+      const s = slides[storyIdx];
+      document.getElementById('story-content').innerHTML = `
+        <div style="font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase; color:#e6b8c4;">${s.title}</div>
+        <div style="font-family:var(--font-serif); font-size:3.4rem; margin:14px 0 10px;">${s.big}</div>
+        <p style="max-width:300px; font-size:0.96rem; line-height:1.5; color:rgba(255,255,255,0.85);">${s.text}</p>
+      `;
+      document.getElementById('story-counter').textContent = `${storyIdx + 1} / ${slides.length}`;
+      clearTimeout(storyTimer);
+      if (storyIdx < slides.length - 1) storyTimer = setTimeout(() => { storyIdx++; renderStorySlide(); }, 4200);
+    }
+    document.getElementById('btn-open-wrapped').onclick = openStory;
+    document.getElementById('story-close').onclick = () => { clearTimeout(storyTimer); document.getElementById('story-modal').classList.remove('open'); };
+    document.getElementById('story-prev').onclick = () => { if (storyIdx > 0) { storyIdx--; renderStorySlide(); } };
+    document.getElementById('story-next').onclick = () => { if (storyIdx < getStorySlides().length - 1) { storyIdx++; renderStorySlide(); } };
+
+    /* =====================================================================
+       4. YIL RENDER
+       ===================================================================== */
+    function renderYear() {
+      const books = state.goals.find(g => g.id === 'g2');
+      const mac = state.goals.find(g => g.id === 'g4');
+      const gen = state.goals.find(g => g.id === 'g5');
+      const kg = state.goals.find(g => g.id === 'g7');
+      document.getElementById('year-summary-stats').innerHTML = `
+        <div class="card" style="margin:0; padding:12px;"><div class="muted">Kitap</div><div style="font-family:var(--font-serif); font-size:1.7rem;">${books.current}/${books.target}</div></div>
+        <div class="card" style="margin:0; padding:12px;"><div class="muted">Mac Birikimi</div><div style="font-family:var(--font-serif); font-size:1.7rem;">${mac.current} zł</div></div>
+        <div class="card" style="margin:0; padding:12px;"><div class="muted">Genel Birikim</div><div style="font-family:var(--font-serif); font-size:1.7rem;">${gen.current} zł</div></div>
+        <div class="card" style="margin:0; padding:12px;"><div class="muted">Verilen Kilo</div><div style="font-family:var(--font-serif); font-size:1.7rem;">${kg.current}/${kg.target} kg</div></div>
+      `;
+
+      const fRow = document.getElementById('year-area-filters');
+      fRow.innerHTML = `<button class="pill ${activeYearArea === 'all' ? 'active' : ''}" data-ya="all">Tümü</button>` +
+        AREAS.map(a => `<button class="pill ${activeYearArea === a.id ? 'active' : ''}" data-ya="${a.id}">${a.name}</button>`).join('');
+      fRow.querySelectorAll('.pill').forEach(b => b.onclick = () => { activeYearArea = b.dataset.ya; renderYear(); });
+
+      const goals = state.goals.filter(g => activeYearArea === 'all' || g.area === activeYearArea);
+      document.getElementById('year-goals-list').innerHTML = goals.map(g => {
+        const pct = Math.min(100, Math.round((g.current / g.target) * 100));
+        return `<div class="card" style="padding:13px; margin-bottom:10px;">
+          <div class="row-between">
+            <strong>${escapeHtml(g.title)}</strong>
+            <span class="link-badge">${g.current} / ${g.target} ${g.unit}</span>
+          </div>
+          <div class="muted" style="margin:3px 0 6px;">${escapeHtml(g.why)}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="row wrap" style="margin-top:8px;">
+            <button class="btn btn-sm" data-inc="${g.id}" data-val="1">+1</button>
+            <button class="btn btn-sm" data-inc="${g.id}" data-val="${g.unit === 'zł' ? 100 : 5}">${g.unit === 'zł' ? '+100 zł' : '+5'}</button>
+            <button class="btn btn-sm" data-split="${g.id}">Aylara Böl</button>
+          </div>
+        </div>`;
+      }).join('');
+      document.querySelectorAll('[data-inc]').forEach(b => {
+        b.onclick = () => {
+          const g = state.goals.find(x => x.id === b.dataset.inc);
+          if (g) { g.current = Math.min(g.target, g.current + Number(b.dataset.val)); saveState(); renderYear(); showToast(`${g.title} güncellendi.`); }
+        };
+      });
+      document.querySelectorAll('[data-split]').forEach(b => {
+        b.onclick = () => {
+          const g = state.goals.find(x => x.id === b.dataset.split);
+          if (!g) return;
+          const monthly = Math.ceil(g.target / 12);
+          state.monthlyMilestones.push({ id: uid(), title: `${g.title} için bu ay +${monthly} ${g.unit}`, goal: g.title, done: false });
+          saveState();
+          renderMonth();
+          showToast('Aylık kilometre taşı önerisi Ay sekmesine eklendi.');
+        };
+      });
+
+      document.getElementById('sprints-list').innerHTML = [
+        { q: 'Sprint 1 · Oca-Mar', d: 'İş düzeni, 22:30 uyku ve Almanca A2 başlangıç.' },
+        { q: 'Sprint 2 · Nis-Haz', d: 'Instagram sayfası açılışı ve birikim ritmi.' },
+        { q: 'Sprint 3 · Tem-Eyl', d: 'Okuma hedefinde yarı yolu geçme ve hafiflik.' },
+        { q: 'Sprint 4 · Eki-Ara', d: 'Klinik psikoloji başvuruları ve yıl sonu kutlaması.' }
+      ].map(s => `<div style="padding:9px 0; border-bottom:1px solid var(--border);"><strong>${s.q}</strong><div class="muted">${s.d}</div></div>`).join('');
+
+      document.getElementById('heatmap-grid').innerHTML = state.heatmap52.map((v, i) => {
+        const op = v ? (0.2 + v * 0.16) : 0.06;
+        return `<div class="heat-cell" title="Hafta ${i + 1}: ${v}/5" style="background:${v ? `rgba(230,184,196,${op})` : 'rgba(255,255,255,0.06)'}"></div>`;
+      }).join('');
+    }
+
+    /* =====================================================================
+       5. VİZYON RENDER
+       ===================================================================== */
+    function renderVision() {
+      document.getElementById('vision-word-input').value = state.vision.word;
+      document.getElementById('vision-sentence-input').value = state.vision.sentence;
+      document.getElementById('vision-becoming-input').value = state.vision.becoming;
+      document.getElementById('daily-affirmation').textContent = AFFIRMATIONS[new Date().getDate() % AFFIRMATIONS.length];
+      document.getElementById('btn-frame-cycle').textContent = `Çerçeve: ${state.vision.frame}`;
+
+      const board = document.getElementById('vision-board');
+      board.innerHTML = state.vision.items.map(it => `
+        <div class="vision-item frame-${state.vision.frame}" style="left:${it.x}px; top:${it.y}px;" data-vid="${it.id}">
+          <img src="${it.img}" alt="${escapeHtml(it.label)}" />
+          ${state.vision.frame === 'polaroid' ? `<div style="font-size:0.68rem; text-align:center; margin-top:4px;">${escapeHtml(it.label)}</div>` : ''}
+        </div>
+      `).join('');
+
+      board.querySelectorAll('.vision-item').forEach(el => {
+        let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false;
+        const start = (e) => {
+          const pt = e.touches ? e.touches[0] : e;
+          dragging = true; sx = pt.clientX; sy = pt.clientY; ox = el.offsetLeft; oy = el.offsetTop;
+        };
+        const move = (e) => {
+          if (!dragging) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const nx = Math.max(0, Math.min(board.clientWidth - 110, ox + pt.clientX - sx));
+          const ny = Math.max(0, Math.min(board.clientHeight - 100, oy + pt.clientY - sy));
+          el.style.left = nx + 'px'; el.style.top = ny + 'px';
+          const it = state.vision.items.find(x => x.id === el.dataset.vid);
+          if (it) { it.x = nx; it.y = ny; }
+        };
+        const end = () => { if (dragging) { dragging = false; saveState(); } };
+        el.addEventListener('mousedown', start); el.addEventListener('touchstart', start);
+        window.addEventListener('mousemove', move); window.addEventListener('touchmove', move);
+        window.addEventListener('mouseup', end); window.addEventListener('touchend', end);
+      });
+    }
+
+    ['vision-word-input', 'vision-sentence-input', 'vision-becoming-input'].forEach(id => {
+      document.getElementById(id).oninput = (e) => {
+        if (id === 'vision-word-input') state.vision.word = e.target.value;
+        if (id === 'vision-sentence-input') state.vision.sentence = e.target.value;
+        if (id === 'vision-becoming-input') state.vision.becoming = e.target.value;
+        saveState();
+      };
+    });
+    document.getElementById('btn-frame-cycle').onclick = () => {
+      const order = ['polaroid', 'tape', 'plain'];
+      state.vision.frame = order[(order.indexOf(state.vision.frame) + 1) % order.length];
+      saveState();
+      renderVision();
+    };
+    document.getElementById('vision-upload').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.vision.items.push({ id: uid(), label: file.name.slice(0, 14), x: 30, y: 30, img: reader.result });
+        saveState();
+        renderVision();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    /* =====================================================================
+       6. NOTLAR RENDER
+       ===================================================================== */
+    function renderNotes() {
+      const pills = document.getElementById('note-folder-pills');
+      pills.innerHTML = state.folders.map(f => `<button class="pill ${state.activeFolder === f ? 'active' : ''}" data-f="${escapeHtml(f)}">${escapeHtml(f)}</button>`).join('');
+      pills.querySelectorAll('.pill').forEach(b => b.onclick = () => { state.activeFolder = b.dataset.f; saveState(); renderNotes(); });
+
+      const q = (document.getElementById('notes-search').value || '').toLowerCase();
+      const list = state.notes.filter(n => n.folder === state.activeFolder && n.text.toLowerCase().includes(q));
+      document.getElementById('notes-list').innerHTML = list.map(n => `
+        <div class="task-item ${n.done ? 'done' : ''}">
+          <button class="task-check" data-ntog="${n.id}">✓</button>
+          <div class="task-body"><div class="task-title">${escapeHtml(n.text)}</div></div>
+          <button class="btn btn-ghost btn-sm" data-ndel="${n.id}" style="min-height:28px; padding:0 6px;">✕</button>
+        </div>
+      `).join('') || `<p class="muted">Bu klasörde henüz not yok.</p>`;
+      document.querySelectorAll('[data-ntog]').forEach(b => b.onclick = () => {
+        const n = state.notes.find(x => x.id === b.dataset.ntog);
+        if (n) { n.done = !n.done; saveState(); renderNotes(); }
+      });
+      document.querySelectorAll('[data-ndel]').forEach(b => b.onclick = () => {
+        snapshotForUndo();
+        state.notes = state.notes.filter(x => x.id !== b.dataset.ndel);
+        saveState();
+        renderNotes();
+        showToast('Not silindi.', true);
+      });
+    }
+    document.getElementById('notes-search').oninput = renderNotes;
+    document.getElementById('btn-add-note').onclick = () => {
+      const val = document.getElementById('note-new-input').value.trim();
+      if (!val) return;
+      state.notes.unshift({ id: uid(), folder: state.activeFolder, text: val, done: false });
+      document.getElementById('note-new-input').value = '';
+      saveState();
+      renderNotes();
+    };
+    document.getElementById('btn-new-folder').onclick = () => {
+      openModal(`
+        <h3 class="card-title" style="margin-bottom:10px;">Yeni Klasör</h3>
+        <input id="f-name" placeholder="Klasör adı" />
+        <div class="row-between" style="margin-top:12px;">
+          <button class="btn" onclick="closeModal()">Vazgeç</button>
+          <button class="btn btn-primary" id="f-save">Oluştur</button>
+        </div>
+      `);
+      document.getElementById('f-save').onclick = () => {
+        const name = document.getElementById('f-name').value.trim();
+        if (name && !state.folders.includes(name)) {
+          state.folders.push(name);
+          state.activeFolder = name;
+          saveState();
+          renderNotes();
+        }
+        closeModal();
+      };
+    };
+
+    /* =====================================================================
+       8. EKSTRA RENDER
+       ===================================================================== */
+    function renderExtra() {
+      const box = document.getElementById('extra-content');
+      if (activeExtraSub === 'skin') {
+        const nightActive = SKIN_EVENING_BY_DAY[getJsDayToMonIdx()];
+        box.innerHTML = `
+          <div class="card">
+            <h2 class="card-title">Sabah Rutini</h2>
+            ${state.skincare.morning.map(s => `<div class="task-item ${s.done ? 'done' : ''}"><button class="task-check" data-sk="m" data-id="${s.id}">✓</button><div class="task-title">${escapeHtml(s.text)}</div></div>`).join('')}
+            <h2 class="card-title" style="margin-top:14px;">Gece Rutini</h2>
+            <p class="card-subtitle" style="margin-bottom:8px;">Bu akşamın ürünü: <strong>${nightActive}</strong></p>
+            ${state.skincare.evening.map(s => `<div class="task-item ${s.done ? 'done' : ''}"><button class="task-check" data-sk="e" data-id="${s.id}">✓</button><div class="task-title">${escapeHtml(s.text)}</div></div>`).join('')}
+          </div>`;
+        box.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => {
+          const list = b.dataset.sk === 'm' ? state.skincare.morning : state.skincare.evening;
+          const it = list.find(x => x.id === b.dataset.id);
+          if (it) { it.done = !it.done; saveState(); renderExtra(); }
+        });
+      } else if (activeExtraSub === 'books') {
+        box.innerHTML = `
+          <div class="card">
+            <h2 class="card-title">Okuma Listesi</h2>
+            ${state.books.map(b => `<div class="card" style="padding:10px; margin:8px 0;">
+              <div class="row-between"><strong>${escapeHtml(b.title)}</strong><span class="link-badge">${b.lang} · ${b.pages}/${b.total} sf</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${Math.round((b.pages / b.total) * 100)}%"></div></div>
+            </div>`).join('')}
+            <h2 class="card-title" style="margin-top:14px;">Film Listesi</h2>
+            ${state.movies.map(m => `<div class="task-item ${m.done ? 'done' : ''}"><button class="task-check" data-mv="${m.id}">✓</button><div class="task-title">${escapeHtml(m.title)}</div></div>`).join('')}
+          </div>`;
+        box.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+          const m = state.movies.find(x => x.id === b.dataset.mv);
+          if (m) { m.done = !m.done; saveState(); renderExtra(); }
+        });
+      } else if (activeExtraSub === 'study') {
+        box.innerHTML = `<div class="card">
+          <h2 class="card-title">Ders & Eğitim Takibi</h2>
+          <p class="card-subtitle" style="margin-bottom:10px;">Almanca A2 ve Pazar 14:00-15:00 İngilizce dersi.</p>
+          ${state.studyLog.map(s => `<div class="task-item ${s.done ? 'done' : ''}"><button class="task-check" data-st="${s.id}">✓</button><div class="task-title">${escapeHtml(s.text)}</div></div>`).join('')}
+        </div>`;
+        box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+          const s = state.studyLog.find(x => x.id === b.dataset.st);
+          if (s) { s.done = !s.done; saveState(); renderExtra(); }
+        });
+      } else {
+        box.innerHTML = `<div class="card">
+          <h2 class="card-title">Kıyafet Eksikleri & Dilek Listesi</h2>
+          ${state.wishlist.map(w => `<div class="task-item ${w.done ? 'done' : ''}"><button class="task-check" data-wl="${w.id}">✓</button><div class="task-body"><div class="task-title">${escapeHtml(w.text)}</div><div class="task-meta"><span class="link-badge">${w.cat}</span></div></div></div>`).join('')}
+        </div>`;
+        box.querySelectorAll('[data-wl]').forEach(b => b.onclick = () => {
+          const w = state.wishlist.find(x => x.id === b.dataset.wl);
+          if (w) { w.done = !w.done; saveState(); renderExtra(); }
+        });
+      }
+    }
+    document.querySelectorAll('#extra-subtabs .pill').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('#extra-subtabs .pill').forEach(p => p.classList.remove('active'));
+        b.classList.add('active');
+        activeExtraSub = b.dataset.sub;
+        renderExtra();
+      };
+    });
+
+    /* =====================================================================
+       9. ASİSTAN RENDER (Onaylı Yerel Asistan)
+       ===================================================================== */
+    function renderChat() {
+      const box = document.getElementById('chat-box');
+      box.innerHTML = state.chat.map(m => `<div class="chat-msg ${m.role}">${escapeHtml(m.text)}</div>`).join('');
+      if (pendingProposal) {
+        box.innerHTML += `<div class="chat-msg ai" style="border-color:var(--accent);">
+          <strong>Önerilen Değişiklik:</strong><br/>${escapeHtml(pendingProposal.desc)}
+          <div class="row" style="margin-top:8px;">
+            <button class="btn btn-sm btn-primary" id="btn-apply-prop">Evet, yap</button>
+            <button class="btn btn-sm" id="btn-cancel-prop">Vazgeç</button>
+          </div>
+        </div>`;
+        document.getElementById('btn-apply-prop').onclick = () => {
+          snapshotForUndo();
+          pendingProposal.apply();
+          pendingProposal = null;
+          saveState();
+          renderAll();
+          showToast('Değişiklik uygulandı.', true);
+        };
+        document.getElementById('btn-cancel-prop').onclick = () => { pendingProposal = null; renderChat(); };
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendAssistantPrompt(text) {
+      if (!text.trim()) return;
+      state.chat.push({ role: 'user', text });
+      const low = text.toLowerCase();
+      if (low.includes('zor') || low.includes('hafiflet')) {
+        state.chat.push({ role: 'ai', text: 'Anlıyorum Sena. Bugün enerjini düşük (2/5) işaretleyip akşam maddelerini mini hallerine geçirmemi ister misin?' });
+        pendingProposal = {
+          desc: '• Enerji seviyesi 2/5 yapılacak ve tüm günlük görevler mini modda gösterilecek.',
+          apply: () => { state.energy = 2; }
+        };
+      } else if (low.includes('yarın')) {
+        state.chat.push({ role: 'ai', text: 'Akşam bitmemiş maddeleri yarına kaydırıp bugünü ferahlatabilirim.' });
+        pendingProposal = {
+          desc: '• Bugünkü bitmemiş akşam maddeleri bir sonraki güne taşınacak.',
+          apply: () => {
+            const nd = (state.selectedDay + 1) % 7;
+            state.tasks.forEach(t => { if (t.day === state.selectedDay && !t.done && t.period === 'Akşam') t.day = nd; });
+          }
+        };
+      } else if (low.includes('hafta')) {
+        const done = state.tasks.filter(t => t.done).length;
+        state.chat.push({ role: 'ai', text: `Bu hafta toplam ${done} madde tamamladın ve ${state.movementDays} gün hareket ettin. Düzenli çaban harika görünüyor!` });
+      } else {
+        state.chat.push({ role: 'ai', text: 'Bugünkü önceliğini 20-30 sayfa okuma ve su hedefine verelim. İstersen enerjiyi normal (3/5) olarak ayarlayayım.' });
+        pendingProposal = {
+          desc: '• Bugün için enerji seviyesi 3/5 (Normal mod) olarak ayarlanacak.',
+          apply: () => { state.energy = 3; }
+        };
+      }
+      saveState();
+      renderChat();
+    }
+
+    document.getElementById('btn-chat-send').onclick = () => {
+      const inp = document.getElementById('chat-input');
+      sendAssistantPrompt(inp.value);
+      inp.value = '';
+    };
+    document.querySelectorAll('.assistant-chip').forEach(b => b.onclick = () => sendAssistantPrompt(b.dataset.prompt));
+
+    /* =====================================================================
+       MODAL YÖNETİMİ & BAŞLATMA
+       ===================================================================== */
+    function openModal(html) {
+      document.getElementById('modal-sheet').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+    window.closeModal = () => document.getElementById('modal-backdrop').classList.remove('open');
+    document.getElementById('modal-backdrop').onclick = (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    };
+
+    function renderAll() {
+      applyTheme();
+      renderToday();
+      renderWeek();
+      renderMonth();
+      renderYear();
+      renderVision();
+      renderNotes();
+      renderExtra();
+      renderChat();
+    }
+
+    renderAll();
+    maybeShowSplash();
+  </script>
+</body>
+</html>
